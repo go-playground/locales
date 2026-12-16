@@ -143,19 +143,15 @@ func TestRangePlurals(t *testing.T) {
 		v2       uint64
 		expected locales.PluralRule
 	}{
-	// {
-	// 	num1:     1,
-	// 	v1:       1,
-	// 	num2:     2,
-	// 	v2:       2,
-	// 	expected: locales.PluralRuleOther,
-	// },
+		{0, 0, 1, 0, locales.PluralRuleOne},
+		{1, 0, 2, 0, locales.PluralRuleOther},
+		{2, 0, 3, 0, locales.PluralRuleOther},
 	}
 
 	for _, tt := range tests {
 		rule := trans.RangePluralRule(tt.num1, tt.v1, tt.num2, tt.v2)
 		if rule != tt.expected {
-			t.Errorf("Expected '%s' Got '%s'", tt.expected, rule)
+			t.Errorf("RangePluralRule(%v, %d, %v, %d) = %s, want %s", tt.num1, tt.v1, tt.num2, tt.v2, rule, tt.expected)
 		}
 	}
 }
@@ -169,32 +165,22 @@ func TestOrdinalPlurals(t *testing.T) {
 		v        uint64
 		expected locales.PluralRule
 	}{
-	// {
-	// 	num:      1,
-	// 	v:        0,
-	// 	expected: locales.PluralRuleOne,
-	// },
-	// {
-	// 	num:      2,
-	// 	v:        0,
-	// 	expected: locales.PluralRuleTwo,
-	// },
-	// {
-	// 	num:      3,
-	// 	v:        0,
-	// 	expected: locales.PluralRuleFew,
-	// },
-	// {
-	// 	num:      4,
-	// 	v:        0,
-	// 	expected: locales.PluralRuleOther,
-	// },
+		{0, 0, locales.PluralRuleOther},
+		{1, 0, locales.PluralRuleOther},
+		{6, 0, locales.PluralRuleMany},
+		{9, 0, locales.PluralRuleMany},
+		{10, 0, locales.PluralRuleMany},
+		{11, 0, locales.PluralRuleOther},
+		{16, 0, locales.PluralRuleMany},
+		{19, 0, locales.PluralRuleMany},
+		{20, 0, locales.PluralRuleMany},
+		{21, 0, locales.PluralRuleOther},
 	}
 
 	for _, tt := range tests {
 		rule := trans.OrdinalPluralRule(tt.num, tt.v)
 		if rule != tt.expected {
-			t.Errorf("Expected '%s' Got '%s'", tt.expected, rule)
+			t.Errorf("OrdinalPluralRule(%v, %d) = %s, want %s", tt.num, tt.v, rule, tt.expected)
 		}
 	}
 }
@@ -208,22 +194,18 @@ func TestCardinalPlurals(t *testing.T) {
 		v        uint64
 		expected locales.PluralRule
 	}{
-	// {
-	// 	num:      1,
-	// 	v:        0,
-	// 	expected: locales.PluralRuleOne,
-	// },
-	// {
-	// 	num:      4,
-	// 	v:        0,
-	// 	expected: locales.PluralRuleOther,
-	// },
+		{0, 0, locales.PluralRuleOther},
+		{1, 0, locales.PluralRuleOne},
+		{1, 1, locales.PluralRuleOne},
+		{1.1, 1, locales.PluralRuleOther},
+		{2, 0, locales.PluralRuleOther},
+		{11, 0, locales.PluralRuleOther},
 	}
 
 	for _, tt := range tests {
 		rule := trans.CardinalPluralRule(tt.num, tt.v)
 		if rule != tt.expected {
-			t.Errorf("Expected '%s' Got '%s'", tt.expected, rule)
+			t.Errorf("CardinalPluralRule(%v, %d) = %s, want %s", tt.num, tt.v, rule, tt.expected)
 		}
 	}
 }
