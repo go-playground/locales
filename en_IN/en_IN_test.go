@@ -169,32 +169,28 @@ func TestOrdinalPlurals(t *testing.T) {
 		v        uint64
 		expected locales.PluralRule
 	}{
-	// {
-	// 	num:      1,
-	// 	v:        0,
-	// 	expected: locales.PluralRuleOne,
-	// },
-	// {
-	// 	num:      2,
-	// 	v:        0,
-	// 	expected: locales.PluralRuleTwo,
-	// },
-	// {
-	// 	num:      3,
-	// 	v:        0,
-	// 	expected: locales.PluralRuleFew,
-	// },
-	// {
-	// 	num:      4,
-	// 	v:        0,
-	// 	expected: locales.PluralRuleOther,
-	// },
+		// English ordinal endings repeat except for 11, 12 and 13.
+		{num: 0, v: 0, expected: locales.PluralRuleOther},
+		{num: 1, v: 0, expected: locales.PluralRuleOne},
+		{num: 2, v: 0, expected: locales.PluralRuleTwo},
+		{num: 3, v: 0, expected: locales.PluralRuleFew},
+		{num: 4, v: 0, expected: locales.PluralRuleOther},
+		{num: 11, v: 0, expected: locales.PluralRuleOther},
+		{num: 12, v: 0, expected: locales.PluralRuleOther},
+		{num: 13, v: 0, expected: locales.PluralRuleOther},
+		{num: 21, v: 0, expected: locales.PluralRuleOne},
+		{num: 22, v: 0, expected: locales.PluralRuleTwo},
+		{num: 23, v: 0, expected: locales.PluralRuleFew},
+		{num: 101, v: 0, expected: locales.PluralRuleOne},
+		{num: 111, v: 0, expected: locales.PluralRuleOther},
+		{num: 112, v: 0, expected: locales.PluralRuleOther},
+		{num: 113, v: 0, expected: locales.PluralRuleOther},
 	}
 
 	for _, tt := range tests {
 		rule := trans.OrdinalPluralRule(tt.num, tt.v)
 		if rule != tt.expected {
-			t.Errorf("Expected '%s' Got '%s'", tt.expected, rule)
+			t.Errorf("OrdinalPluralRule(%v, %d): expected %s, got %s", tt.num, tt.v, tt.expected, rule)
 		}
 	}
 }
@@ -208,22 +204,21 @@ func TestCardinalPlurals(t *testing.T) {
 		v        uint64
 		expected locales.PluralRule
 	}{
-	// {
-	// 	num:      1,
-	// 	v:        0,
-	// 	expected: locales.PluralRuleOne,
-	// },
-	// {
-	// 	num:      4,
-	// 	v:        0,
-	// 	expected: locales.PluralRuleOther,
-	// },
+		// Only integer 1 with no visible fraction digits has the one cardinal rule.
+		{num: 0, v: 0, expected: locales.PluralRuleOther},
+		{num: 1, v: 0, expected: locales.PluralRuleOne},
+		{num: 2, v: 0, expected: locales.PluralRuleOther},
+		{num: 101, v: 0, expected: locales.PluralRuleOther},
+		{num: 1, v: 1, expected: locales.PluralRuleOther},
+		{num: 1, v: 2, expected: locales.PluralRuleOther},
+		{num: 1.5, v: 1, expected: locales.PluralRuleOther},
+		{num: 0.5, v: 1, expected: locales.PluralRuleOther},
 	}
 
 	for _, tt := range tests {
 		rule := trans.CardinalPluralRule(tt.num, tt.v)
 		if rule != tt.expected {
-			t.Errorf("Expected '%s' Got '%s'", tt.expected, rule)
+			t.Errorf("CardinalPluralRule(%v, %d): expected %s, got %s", tt.num, tt.v, tt.expected, rule)
 		}
 	}
 }
@@ -881,46 +876,17 @@ func TestFmtNumber(t *testing.T) {
 		v        uint64
 		expected string
 	}{
-	// {
-	// 	num:      1123456.5643,
-	// 	v:        2,
-	// 	expected: "1,123,456.56",
-	// },
-	// {
-	// 	num:      1123456.5643,
-	// 	v:        1,
-	// 	expected: "1,123,456.6",
-	// },
-	// {
-	// 	num:      221123456.5643,
-	// 	v:        3,
-	// 	expected: "221,123,456.564",
-	// },
-	// {
-	// 	num:      -221123456.5643,
-	// 	v:        3,
-	// 	expected: "-221,123,456.564",
-	// },
-	// {
-	// 	num:      -221123456.5643,
-	// 	v:        3,
-	// 	expected: "-221,123,456.564",
-	// },
-	// {
-	// 	num:      0,
-	// 	v:        2,
-	// 	expected: "0.00",
-	// },
-	// {
-	// 	num:      -0,
-	// 	v:        2,
-	// 	expected: "0.00",
-	// },
-	// {
-	// 	num:      -0,
-	// 	v:        2,
-	// 	expected: "0.00",
-	// },
+		// CLDR en_IN uses a three-digit primary group and two-digit secondary groups.
+		{num: 0, v: 2, expected: "0.00"},
+		{num: 999, v: 0, expected: "999"},
+		{num: 1000, v: 0, expected: "1,000"},
+		{num: 99999, v: 0, expected: "99,999"},
+		{num: 100000, v: 0, expected: "1,00,000"},
+		{num: 9999999, v: 0, expected: "99,99,999"},
+		{num: 10000000, v: 0, expected: "1,00,00,000"},
+		{num: 1234567.5, v: 2, expected: "12,34,567.50"},
+		{num: -1234567.5, v: 2, expected: "-12,34,567.50"},
+		{num: 99999.75, v: 0, expected: "1,00,000"},
 	}
 
 	trans := New()
@@ -928,7 +894,7 @@ func TestFmtNumber(t *testing.T) {
 	for _, tt := range tests {
 		s := trans.FmtNumber(tt.num, tt.v)
 		if s != tt.expected {
-			t.Errorf("Expected '%s' Got '%s'", tt.expected, s)
+			t.Errorf("FmtNumber(%v, %d): expected %q, got %q", tt.num, tt.v, tt.expected, s)
 		}
 	}
 }
