@@ -1,6 +1,7 @@
 package locales
 
 import (
+	"math"
 	"strconv"
 	"time"
 
@@ -211,22 +212,24 @@ func (p PluralRule) String() string {
 // v := v
 //
 //
-// w := strconv.FormatFloat(num-float64(i), 'f', int(v), 64)  // then parse backwards on string until no more zero's....
-// f := strconv.FormatFloat(n, 'f', int(v), 64) 			  // then turn everything after decimal into an int64
-// t := strconv.FormatFloat(n, 'f', int(v), 64) 			  // then parse backwards on string until no more zero's....
-//
-//
+// W, F and T use the absolute fractional part formatted to v digits.
+// W and T ignore trailing zeros, while F includes them.
 //
 // General Inclusion Rules
 // - v will always be available inherently
 // - all require n
-// - w requires i
 //
+
+// Keep the fraction unsigned and avoid converting the integer part to int64.
+func formatFraction(n float64, v uint64) string {
+	_, fraction := math.Modf(math.Abs(n))
+	return strconv.FormatFloat(fraction, 'f', int(v), 64)
+}
 
 // W returns the number of visible fraction digits in N, without trailing zeros.
 func W(n float64, v uint64) (w int64) {
 
-	s := strconv.FormatFloat(n-float64(int64(n)), 'f', int(v), 64)
+	s := formatFraction(n, v)
 
 	// will either be '0' or '0.xxxx', so if 1 then w will be zero
 	// otherwise need to parse
@@ -251,7 +254,7 @@ func W(n float64, v uint64) (w int64) {
 // F returns the visible fractional digits in N, with trailing zeros.
 func F(n float64, v uint64) (f int64) {
 
-	s := strconv.FormatFloat(n-float64(int64(n)), 'f', int(v), 64)
+	s := formatFraction(n, v)
 
 	// will either be '0' or '0.xxxx', so if 1 then f will be zero
 	// otherwise need to parse
@@ -268,7 +271,7 @@ func F(n float64, v uint64) (f int64) {
 // T returns the visible fractional digits in N, without trailing zeros.
 func T(n float64, v uint64) (t int64) {
 
-	s := strconv.FormatFloat(n-float64(int64(n)), 'f', int(v), 64)
+	s := formatFraction(n, v)
 
 	// will either be '0' or '0.xxxx', so if 1 then t will be zero
 	// otherwise need to parse
@@ -293,4 +296,3 @@ func T(n float64, v uint64) (t int64) {
 
 	return
 }
-
